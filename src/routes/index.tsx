@@ -10,6 +10,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Scan any plant or leaf to identify it, discover its origin, detect disease and get treatment advice from an AI botanist." },
       { property: "og:title", content: "SehlTech — AI Plant Identification" },
       { property: "og:description", content: "Identify plants, diagnose diseases and chat with an AI botanist." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,

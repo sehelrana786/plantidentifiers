@@ -14,12 +14,12 @@ export const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem('sehltech-theme
 export function ThemeSwitcher() {
   const [theme, setTheme] = useState<ThemeId>("dark");
   useEffect(() => {
-    const t = document.documentElement.dataset.theme as ThemeId | undefined;
+    const t = document.documentElement.dataset['theme'] as ThemeId | undefined;
     if (t) setTheme(t);
   }, []);
   const choose = (id: ThemeId) => {
     setTheme(id);
-    document.documentElement.dataset.theme = id;
+    document.documentElement.dataset['theme'] = id;
     try {
       localStorage.setItem("sehltech-theme", id);
     } catch {

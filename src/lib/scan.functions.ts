@@ -1,22 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-export const ScanResultSchema = z.object({
-  plant_name: z.string(),
-  scientific_name: z.string(),
-  plant_type: z.string(),
-  family: z.string(),
-  origin: z.string(),
-  botanical_details: z.string(),
-  is_healthy: z.boolean(),
-  disease_name: z.string().nullable(),
-  symptoms: z.string().nullable(),
-  treatment: z.array(z.string()),
-  care_tips: z.array(z.string()),
-  confidence: z.number(),
-});
-export type ScanResult = z.infer<typeof ScanResultSchema>;
+import { ScanResultSchema } from "./scan-schema";
+export { ScanResultSchema } from "./scan-schema";
+export type { ScanResult } from "./scan-schema";
 
 const Input = z.object({
   image: z
@@ -32,10 +19,15 @@ export const analyzePlant = createServerFn({ method: "POST" })
     const { streamText, Output } = await import("ai");
     const { createGateway, AI_MODEL, REASONING_OPTIONS } = await import("./ai.server");
     const { provider } = createGateway();
+    let streamError: unknown;
     const result = streamText({
       model: provider.responses(AI_MODEL),
       system:
-        "You are SehlTech, an expert botanist and plant pathologist. Identify the plant in the image and assess its health. If the image contains no plant, set plant_name to 'No plant detected', confidence 0, and leave other fields brief. confidence is 0-100. Write in professional English.",
+        `You are SehlTech, a senior botanical taxonomist and plant pathologist. Identify the plant and assess visible health in professional English. Inspect leaf morphology, margins, venation, lesions, sporulation, pests, chlorosis versus necrosis. Distinguish likely biotic infections from abiotic stress such as overwatering, sun damage, or nutrient deficiency. State uncertainty; a photo cannot confirm a laboratory diagnosis or measure the current environment.
+For toxicity, assess cats, dogs, and humans independently using toxic/non_toxic/unknown and explain exposure risk. Never infer safety from a healthy appearance or uncertain identification; use unknown when unsure. Recommend contacting a veterinarian or poison service for suspected ingestion, not home remedies.
+Assign urgency low for routine monitoring, moderate for prompt care, high for severe decline or rapidly spreading damage. Explain the reason. Mark contagious only when suspected pests or infection could spread, and supply practical quarantine guidance; otherwise quarantine_guidance is null. Provide actionable immediate steps for the next 24 hours in triage_24h whenever disease or severe stress is present. Do not recommend indiscriminate pesticides or unsafe chemical mixtures.
+care_vitals are recommended species needs, NOT readings inferred from the photo. Each metric has a level from 1 to 5, a short label and specific guidance: light 1=low light, 2=medium indirect, 3=bright indirect, 4=partial direct sun, 5=full direct sun (include lux or safe sun duration if appropriate); watering 1=allow soil to dry fully to 5=consistently moist (include soil-check depth, drainage and avoid rigid schedules); humidity 1=low to 5=very high (include a percentage range); difficulty 1=easy to 5=expert. Account for illness in guidance. Provide seasonal_care highlights for growing and dormant seasons, with hemisphere/climate caveats; do not assume the user's location.
+If no plant is visible, set plant_name='No plant detected', confidence=0, all toxicity risks=unknown, urgency=low, contagious=false, quarantine_guidance=null, triage_24h=[], care_vitals=null and seasonal_care=[]. confidence is 0-100.`,
       messages: [
         {
           role: "user",
@@ -47,16 +39,15 @@ export const analyzePlant = createServerFn({ method: "POST" })
       ],
       output: Output.object({ schema: ScanResultSchema }),
       providerOptions: REASONING_OPTIONS as never,
+      onError: ({ error }) => { streamError = error; },
     });
-    let parsed: ScanResult;
+    let parsed: z.infer<typeof ScanResultSchema>;
     try {
-      parsed = (await result.output) as ScanResult;
+      parsed = ScanResultSchema.parse(await result.output);
     } catch (e) {
       console.error("scan failed", e);
-      const msg = e instanceof Error ? e.message : "";
-      if (msg.includes("402")) throw new Error("AI credits are exhausted. Please try again later.");
-      if (msg.includes("429")) throw new Error("Too many requests. Please wait a moment and retry.");
-      throw new Error("The AI could not analyze this image. Please try a clearer photo.");
+      const { aiErrorMessage } = await import("./ai-errors");
+      throw new Error(aiErrorMessage(streamError ?? e));
     }
     const { data: row, error } = await context.supabase
       .from("scans")
