@@ -5,6 +5,8 @@ import { Camera, Upload, CheckCircle2, AlertTriangle, Loader2, Sprout } from "lu
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { analyzePlant, type ScanResult } from "@/lib/scan.functions";
+import { ConsultBotanist } from "@/components/consult-botanist";
+import { ScanSafety, ScanVitals } from "@/components/scan-vitals";
 
 export const Route = createFileRoute("/_authenticated/scan")({
   head: () => ({
@@ -13,6 +15,8 @@ export const Route = createFileRoute("/_authenticated/scan")({
       { name: "description", content: "Upload or capture a plant photo to identify it and diagnose disease." },
       { property: "og:title", content: "Plant Scanner — SehlTech" },
       { property: "og:description", content: "AI plant identification and disease diagnosis." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ScanPage,
@@ -25,7 +29,10 @@ async function toDataUrl(file: File): Promise<string> {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bmp.width * scale);
   canvas.height = Math.round(bmp.height * scale);
-  canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Could not process this image.");
+  context.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close();
   return canvas.toDataURL("image/jpeg", 0.85);
 }
 
@@ -108,23 +115,27 @@ function Placeholder({ busy }: { busy: boolean }) {
   );
 }
 
-export function ResultCard({ r }: { r: ScanResult }) {
+export function ResultCard({ r, scannedAt }: { r: ScanResult; scannedAt?: string }) {
   return (
     <div className="animate-rise space-y-5">
       <div className="rounded-3xl border bg-card p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 break-words">
             <p className="text-xs uppercase tracking-widest text-muted-foreground">{r.plant_type}</p>
             <h2 className="mt-1 text-3xl font-semibold">{r.plant_name}</h2>
             <p className="italic text-muted-foreground">{r.scientific_name} · {r.family}</p>
           </div>
           <span className="rounded-full bg-accent px-3 py-1 text-xs text-accent-foreground">{Math.round(r.confidence)}% match</span>
         </div>
+        <div className="mt-5"><ConsultBotanist result={r} scannedAt={scannedAt} /></div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <Info label="Origin" value={r.origin} />
           <Info label="Botanical details" value={r.botanical_details} />
         </div>
       </div>
+
+      <ScanSafety r={r} />
+      <ScanVitals r={r} />
 
       <div className="rounded-3xl border bg-card p-6">
         <div className="flex items-center gap-2">
