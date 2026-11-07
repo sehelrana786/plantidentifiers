@@ -19,6 +19,7 @@ export const analyzePlant = createServerFn({ method: "POST" })
     const { streamText, Output } = await import("ai");
     const { createGateway, AI_MODEL, REASONING_OPTIONS } = await import("./ai.server");
     const { provider } = createGateway();
+    let streamError: unknown;
     const result = streamText({
       model: provider.responses(AI_MODEL),
       system:
@@ -38,16 +39,15 @@ If no plant is visible, set plant_name='No plant detected', confidence=0, all to
       ],
       output: Output.object({ schema: ScanResultSchema }),
       providerOptions: REASONING_OPTIONS as never,
+      onError: ({ error }) => { streamError = error; },
     });
     let parsed: z.infer<typeof ScanResultSchema>;
     try {
       parsed = ScanResultSchema.parse(await result.output);
     } catch (e) {
       console.error("scan failed", e);
-      const msg = e instanceof Error ? e.message : "";
-      if (msg.includes("402")) throw new Error("AI credits are exhausted. Please try again later.");
-      if (msg.includes("429")) throw new Error("Too many requests. Please wait a moment and retry.");
-      throw new Error("The AI could not analyze this image. Please try a clearer photo.");
+      const { aiErrorMessage } = await import("./ai-errors");
+      throw new Error(aiErrorMessage(streamError ?? e));
     }
     const { data: row, error } = await context.supabase
       .from("scans")

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { ScanContextSchema, type ScanContext } from "@/lib/scan-schema";
+import ReactMarkdown from "react-markdown";
 
 export const Route = createFileRoute("/_authenticated/chat")({
   validateSearch: (search: Record<string, unknown>): { consultation?: string } => {
@@ -112,7 +113,7 @@ function ChatPage() {
       </section>}
       {contextError && <p role="alert" className="mt-4 text-sm text-destructive">This scan context is unavailable. Reopen Consult Botanist from your scan history.</p>}
 
-      <div className="mt-6 flex-1 space-y-5 overflow-y-auto pr-1">
+      <div className="mt-6 min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
         {messages.length === 0 && (
           <div className="grid gap-2 pt-10">
             <p className="mb-2 text-center text-muted-foreground">Try asking:</p>
@@ -126,7 +127,7 @@ function ChatPage() {
         {messages.map((m) => (
           <div key={m.id} className={m.role === "user" ? "flex justify-end" : "flex"}>
             <div className={m.role === "user" ? "max-w-[85%] rounded-3xl rounded-br-md bg-primary px-4 py-2.5 text-primary-foreground" : "max-w-[90%] whitespace-pre-wrap text-sm leading-relaxed"}>
-              {m.parts.map((p, i) => (p.type === "text" ? <span key={i}>{p.text}</span> : null))}
+              {m.parts.map((p, i) => (p.type === "text" ? m.role === "user" ? <span key={i}>{p.text}</span> : <div key={i} className="break-words [&_p]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:my-1 [&_h2]:mt-4 [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:font-semibold [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:pl-3 [&_a]:text-primary [&_a]:underline"><ReactMarkdown>{p.text}</ReactMarkdown></div> : null))}
             </div>
           </div>
         ))}

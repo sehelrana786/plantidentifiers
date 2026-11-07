@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { createGateway, AI_MODEL, REASONING_OPTIONS } from "@/lib/ai.server";
 import { getLovableAiGatewayRunId, withLovableAiGatewayRunIdHeader } from "@/lib/ai-run-id.server";
 import { ScanContextSchema } from "@/lib/scan-schema";
+import { aiErrorMessage } from "@/lib/ai-errors";
 
 async function verify(request: Request) {
   const auth = request.headers.get("authorization");
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/api/chat")({
           abortSignal: request.signal,
           providerOptions: REASONING_OPTIONS as never,
         });
-        return withLovableAiGatewayRunIdHeader(result.toUIMessageStreamResponse(), runIdFetch);
+        return withLovableAiGatewayRunIdHeader(result.toUIMessageStreamResponse({ onError: aiErrorMessage }), runIdFetch);
       },
     },
   },
