@@ -2,18 +2,24 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { Send, Leaf, Square, RotateCcw } from "lucide-react";
+import { Send, Leaf, Square, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { ScanContextSchema, type ScanContext } from "@/lib/scan-schema";
 
 export const Route = createFileRoute("/_authenticated/chat")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    consultation: typeof search.consultation === "string" && /^[a-f0-9-]{36}$/.test(search.consultation) ? search.consultation : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "AI Botanist Assistant — SehlTech" },
       { name: "description", content: "Chat with an AI botanist about plant care, pests and disease remedies." },
       { property: "og:title", content: "AI Botanist Assistant — SehlTech" },
       { property: "og:description", content: "Ask anything about plants." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ChatPage,
@@ -22,6 +28,10 @@ export const Route = createFileRoute("/_authenticated/chat")({
 const SUGGESTIONS = ["Why are my monstera leaves turning yellow?", "How often should I water a snake plant?", "Organic remedy for powdery mildew?"];
 
 function ChatPage() {
+  const { consultation } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [scanContext, setScanContext] = useState<ScanContext | null>(null);
+  const [contextError, setContextError] = useState(false);
   const [input, setInput] = useState("");
   const taRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -37,20 +47,46 @@ function ChatPage() {
   const busy = status === "submitted" || status === "streaming";
 
   useEffect(() => {
+    let active = true;
+    setScanContext(null);
+    setContextError(false);
+    setMessages([]);
+    if (!consultation) return;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active || !data.session) return;
+      try {
+        const raw = sessionStorage.getItem(`botanist:${data.session.user.id}:${consultation}`);
+        const parsed = ScanContextSchema.safeParse(raw ? JSON.parse(raw) : null);
+        if (parsed.success) setScanContext(parsed.data);
+        else setContextError(true);
+      } catch { setContextError(true); }
+    });
+    return () => { active = false; };
+  }, [consultation, setMessages]);
+
+  const clearContext = () => {
+    stop();
+    setMessages([]);
+    setScanContext(null);
+    setInput("");
+    void navigate({ search: { consultation: undefined }, replace: true });
+  };
+
+  useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
     if (!busy) taRef.current?.focus();
   }, [messages, busy]);
 
   const send = (text: string) => {
     const t = text.trim();
-    if (!t || busy) return;
-    sendMessage({ text: t.slice(0, 4000) });
+    if (!t || busy || (consultation && !scanContext)) return;
+    sendMessage({ text: t.slice(0, 4000) }, { body: { scanContext } });
     setInput("");
   };
 
   return (
     <div className="mx-auto flex h-[calc(100vh-4rem)] max-w-3xl flex-col px-4 py-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-brand text-primary-foreground">
             <Leaf className="h-5 w-5" />
@@ -60,21 +96,29 @@ function ChatPage() {
             <p className="text-xs text-muted-foreground">Care tips, diagnosis follow-ups and remedies</p>
           </div>
         </div>
-        {messages.length > 0 && (
-          <Button variant="ghost" size="sm" onClick={() => setMessages([])}>
+        {(messages.length > 0 || scanContext) && (
+          <Button variant="ghost" size="sm" onClick={clearContext}>
             <RotateCcw className="mr-1 h-4 w-4" /> New chat
           </Button>
         )}
       </div>
+
+      {scanContext && <section className="mt-5 border-y py-4">
+        <div className="flex items-center justify-between gap-3"><h2 className="min-w-0 break-words text-lg font-semibold">{scanContext.plant_name}</h2><Button variant="ghost" size="icon" aria-label="Remove scan context" onClick={clearContext}><X /></Button></div>
+        <p className="mt-1 text-xs text-primary">Scan findings attached</p>
+        <p className="mt-2 text-sm">{scanContext.disease ?? "No disease reported"}</p>
+        {scanContext.symptoms && <p className="mt-1 text-sm text-muted-foreground">{scanContext.symptoms}</p>}
+      </section>}
+      {contextError && <p role="alert" className="mt-4 text-sm text-destructive">This scan context is unavailable. Reopen Consult Botanist from your scan history.</p>}
 
       <div className="mt-6 flex-1 space-y-5 overflow-y-auto pr-1">
         {messages.length === 0 && (
           <div className="grid gap-2 pt-10">
             <p className="mb-2 text-center text-muted-foreground">Try asking:</p>
             {SUGGESTIONS.map((s) => (
-              <button key={s} onClick={() => send(s)} className="rounded-2xl border bg-card px-4 py-3 text-left text-sm transition-colors hover:bg-accent">
+              <Button variant="outline" key={s} onClick={() => send(s)} className="h-auto whitespace-normal rounded-2xl px-4 py-3 text-left text-sm">
                 {s}
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -92,7 +136,7 @@ function ChatPage() {
             ))}
           </div>
         )}
-        {error && <p className="text-sm text-destructive">Something went wrong. Please try again.</p>}
+        {error && <p role="alert" className="text-sm text-destructive">{error.message}</p>}
         <div ref={endRef} />
       </div>
 
@@ -119,7 +163,7 @@ function ChatPage() {
           className="min-h-11 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0"
           rows={1}
         />
-        {busy ? (
+            {busy ? (
           <Button type="button" size="icon" className="shrink-0 rounded-full" onClick={() => stop()} aria-label="Stop">
             <Square className="h-4 w-4" />
           </Button>
