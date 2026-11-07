@@ -75,8 +75,9 @@ function ChatPage() {
   };
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-    if (!busy) taRef.current?.focus();
+    const container = endRef.current?.parentElement;
+    if (container && messages.length) container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+    if (!busy) taRef.current?.focus({ preventScroll: true });
   }, [messages, busy]);
 
   const send = (text: string) => {
@@ -87,8 +88,8 @@ function ChatPage() {
   };
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-4rem)] max-w-3xl flex-col px-4 py-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto flex h-[calc(100dvh-6.5rem)] min-h-[32rem] max-w-3xl flex-col px-4 py-6 sm:h-[calc(100dvh-4rem)]">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-brand text-primary-foreground">
             <Leaf className="h-5 w-5" />
@@ -105,11 +106,11 @@ function ChatPage() {
         )}
       </div>
 
-      {scanContext && <section className="mt-5 border-y py-4">
+      {scanContext && <section className="mt-5 shrink-0 border-y py-4">
         <div className="flex items-center justify-between gap-3"><h2 className="min-w-0 break-words text-lg font-semibold">{scanContext.plant_name}</h2><Button variant="ghost" size="icon" aria-label="Remove scan context" onClick={clearContext}><X /></Button></div>
         <p className="mt-1 text-xs text-primary">Scan findings attached</p>
-        <p className="mt-2 text-sm">{scanContext.disease ?? "No disease reported"}</p>
-        {scanContext.symptoms && <p className="mt-1 text-sm text-muted-foreground">{scanContext.symptoms}</p>}
+        <p className="mt-2 line-clamp-2 text-sm">{scanContext.disease ?? "No disease reported"}</p>
+        {scanContext.symptoms && <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{scanContext.symptoms}</p>}
       </section>}
       {contextError && <p role="alert" className="mt-4 text-sm text-destructive">This scan context is unavailable. Reopen Consult Botanist from your scan history.</p>}
 
@@ -147,7 +148,7 @@ function ChatPage() {
           e.preventDefault();
           send(input);
         }}
-        className="mt-4 flex items-end gap-2 rounded-3xl border bg-card p-2"
+        className="mt-4 flex shrink-0 items-end gap-2 rounded-3xl border bg-card p-2"
       >
         <Textarea
           ref={taRef}
