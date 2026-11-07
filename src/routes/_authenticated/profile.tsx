@@ -46,7 +46,7 @@ function ProfilePage() {
 
   const del = async (id: string) => {
     const { error } = await supabase.from("scans").delete().eq("id", id);
-    if (error) return toast.error("Could not delete");
+    if (error) { toast.error("Could not delete"); return; }
     refetch();
   };
 

@@ -9,9 +9,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { ScanContextSchema, type ScanContext } from "@/lib/scan-schema";
 
 export const Route = createFileRoute("/_authenticated/chat")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    consultation: typeof search.consultation === "string" && /^[a-f0-9-]{36}$/.test(search.consultation) ? search.consultation : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { consultation?: string } => {
+    const value = search["consultation"];
+    return typeof value === "string" && /^[a-f0-9-]{36}$/.test(value) ? { consultation: value } : {};
+  },
   head: () => ({
     meta: [
       { title: "AI Botanist Assistant — SehlTech" },
@@ -69,7 +70,7 @@ function ChatPage() {
     setMessages([]);
     setScanContext(null);
     setInput("");
-    void navigate({ search: { consultation: undefined }, replace: true });
+    void navigate({ search: {}, replace: true });
   };
 
   useEffect(() => {
@@ -168,7 +169,7 @@ function ChatPage() {
             <Square className="h-4 w-4" />
           </Button>
         ) : (
-          <Button type="submit" size="icon" className="shrink-0 rounded-full" disabled={!input.trim()} aria-label="Send">
+          <Button type="submit" size="icon" className="shrink-0 rounded-full" disabled={!input.trim() || Boolean(consultation && !scanContext)} aria-label="Send">
             <Send className="h-4 w-4" />
           </Button>
         )}

@@ -46,8 +46,8 @@ function ScanPage() {
 
   const onFile = async (f?: File) => {
     if (!f) return;
-    if (!f.type.startsWith("image/")) return toast.error("Please choose an image file.");
-    if (f.size > 15_000_000) return toast.error("Image is too large.");
+    if (!f.type.startsWith("image/")) { toast.error("Please choose an image file."); return; }
+    if (f.size > 15_000_000) { toast.error("Image is too large."); return; }
     try {
       const url = await toDataUrl(f);
       setImage(url);
