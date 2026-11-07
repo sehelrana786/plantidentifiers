@@ -1,0 +1,4 @@
+- [ ] Add structured safety triage, care vitals, and seasonal guidance to plant analysis.
+- [ ] Show safety and care findings on new and saved scan results.
+- [ ] Connect scan results and profile history to context-aware botanist chat.
+- [ ] Test schema rules, legacy compatibility, and authenticated scan-to-chat flow.
