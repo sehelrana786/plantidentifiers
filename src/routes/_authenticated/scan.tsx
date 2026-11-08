@@ -8,6 +8,7 @@ import { analyzePlant, type ScanResult } from "@/lib/scan.functions";
 import { ConsultBotanist } from "@/components/consult-botanist";
 import { ScanSafety, ScanVitals } from "@/components/scan-vitals";
 import { AddToGarden } from "@/components/add-to-garden";
+import { BotanicalFallback } from "@/components/botanical-fallback";
 
 export const Route = createFileRoute("/_authenticated/scan")({
   head: () => ({
@@ -59,12 +60,11 @@ function ScanPage() {
       setAnalysisError(null);
       setBusy(true);
       const r = await analyze({ data: { image: url } });
+      if (r.status === "unavailable") { setAnalysisError("unavailable"); return; }
       setResult(r.result);
       setScanId(r.id ?? undefined);
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Analysis unavailable. No diagnosis was made.";
-      setAnalysisError(message);
-      toast.error(message);
+      setAnalysisError("unavailable");
     } finally {
       setBusy(false);
     }
@@ -109,7 +109,7 @@ function ScanPage() {
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => onFile(e.target.files?.[0])} />
         </div>
 
-        <div>{analysisError ? <section role="alert" className="rounded-lg border border-destructive p-6"><h2 className="text-xl font-semibold">Scan unavailable</h2><p className="mt-3 text-sm text-muted-foreground">{analysisError}</p><p className="mt-3 text-sm">No diagnosis was made. Your saved plants are still available in My Garden.</p></section> : result ? <ResultCard r={result} scanId={scanId} /> : <Placeholder busy={busy} />}</div>
+        <div>{analysisError ? <BotanicalFallback /> : result ? <ResultCard r={result} scanId={scanId} /> : <Placeholder busy={busy} />}</div>
       </div>
     </div>
   );
@@ -123,7 +123,7 @@ function Placeholder({ busy }: { busy: boolean }) {
   );
 }
 
-export function ResultCard({ r, scannedAt, scanId }: { r: ScanResult; scannedAt?: string; scanId?: string }) {
+export function ResultCard({ r, scannedAt, scanId }: { r: ScanResult; scannedAt?: string; scanId?: string | undefined }) {
   return (
     <div className="animate-rise space-y-5">
       <div className="rounded-3xl border bg-card p-6">

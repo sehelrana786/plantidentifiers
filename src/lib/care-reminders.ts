@@ -16,7 +16,8 @@ export function dueReminders(settings: ReminderSettings, now: Date) {
   const minute = now.getHours() * 60 + now.getMinutes();
   const times = settings.frequency === 2 ? [settings.morning_time, settings.evening_time] : [settings.morning_time];
   return times.flatMap((time, index) => {
-    const [h, m] = time.split(":").map(Number);
+    const h = Number(time.slice(0, 2));
+    const m = Number(time.slice(3, 5));
     const id = `${day}:${index}`;
     return minute >= h * 60 + m && !settings.completed_slots.includes(id) ? [{ id, time }] : [];
   });

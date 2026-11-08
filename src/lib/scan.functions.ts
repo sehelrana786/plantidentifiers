@@ -16,6 +16,7 @@ export const analyzePlant = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => Input.parse(d))
   .handler(async ({ data, context }) => {
+    try {
     const { streamText, Output } = await import("ai");
     const { createGateway, AI_MODEL, REASONING_OPTIONS } = await import("./ai.server");
     const { provider } = createGateway();
@@ -45,9 +46,8 @@ If no plant is visible, set plant_name='No plant detected', confidence=0, all to
     try {
       parsed = ScanResultSchema.parse(await result.output);
     } catch (e) {
-      console.error("scan failed", e);
-      const { aiErrorMessage } = await import("./ai-errors");
-      throw new Error(aiErrorMessage(streamError ?? e));
+      console.error("scan analysis unavailable", { status: typeof streamError === "object" && streamError !== null && "statusCode" in streamError ? streamError.statusCode : "unknown" });
+      return { status: "unavailable" as const, id: null, result: null };
     }
     const { data: row, error } = await context.supabase
       .from("scans")
@@ -60,5 +60,8 @@ If no plant is visible, set plant_name='No plant detected', confidence=0, all to
       .select("id")
       .single();
     if (error) console.error("save scan failed", error);
-    return { id: row?.id ?? null, result: parsed };
+    return { status: "complete" as const, id: row?.id ?? null, result: parsed };
+    } catch {
+      return { status: "unavailable" as const, id: null, result: null };
+    }
   });
