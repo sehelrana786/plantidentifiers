@@ -6,3 +6,5 @@
 - [ ] Connect the owner's Gemini API key securely for scanning and chat.
 - [ ] Replace credit-dependent calls and test graceful scanning/chat failures.
 - [ ] Verify a real Gemini scan and context-aware chat reply — waiting for the Gemini connection.
+- [ ] Add My Garden library for saved plants.
+- [ ] Add a care notification panel with once- or twice-daily reminders.
