@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { analyzePlant, type ScanResult } from "@/lib/scan.functions";
 import { ConsultBotanist } from "@/components/consult-botanist";
 import { ScanSafety, ScanVitals } from "@/components/scan-vitals";
+import { AddToGarden } from "@/components/add-to-garden";
 
 export const Route = createFileRoute("/_authenticated/scan")({
   head: () => ({
@@ -40,6 +41,8 @@ function ScanPage() {
   const analyze = useServerFn(analyzePlant);
   const [image, setImage] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
+  const [scanId, setScanId] = useState<string | undefined>();
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const uploadRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -52,11 +55,16 @@ function ScanPage() {
       const url = await toDataUrl(f);
       setImage(url);
       setResult(null);
+      setScanId(undefined);
+      setAnalysisError(null);
       setBusy(true);
       const r = await analyze({ data: { image: url } });
       setResult(r.result);
+      setScanId(r.id ?? undefined);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Analysis failed");
+      const message = e instanceof Error ? e.message : "Analysis unavailable. No diagnosis was made.";
+      setAnalysisError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }
@@ -101,7 +109,7 @@ function ScanPage() {
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => onFile(e.target.files?.[0])} />
         </div>
 
-        <div>{result ? <ResultCard r={result} /> : <Placeholder busy={busy} />}</div>
+        <div>{analysisError ? <section role="alert" className="rounded-lg border border-destructive p-6"><h2 className="text-xl font-semibold">Scan unavailable</h2><p className="mt-3 text-sm text-muted-foreground">{analysisError}</p><p className="mt-3 text-sm">No diagnosis was made. Your saved plants are still available in My Garden.</p></section> : result ? <ResultCard r={result} scanId={scanId} /> : <Placeholder busy={busy} />}</div>
       </div>
     </div>
   );
@@ -115,7 +123,7 @@ function Placeholder({ busy }: { busy: boolean }) {
   );
 }
 
-export function ResultCard({ r, scannedAt }: { r: ScanResult; scannedAt?: string }) {
+export function ResultCard({ r, scannedAt, scanId }: { r: ScanResult; scannedAt?: string; scanId?: string }) {
   return (
     <div className="animate-rise space-y-5">
       <div className="rounded-3xl border bg-card p-6">
@@ -127,7 +135,7 @@ export function ResultCard({ r, scannedAt }: { r: ScanResult; scannedAt?: string
           </div>
           <span className="rounded-full bg-accent px-3 py-1 text-xs text-accent-foreground">{Math.round(r.confidence)}% match</span>
         </div>
-        <div className="mt-5"><ConsultBotanist result={r} scannedAt={scannedAt} /></div>
+        <div className="mt-5 flex flex-wrap gap-2"><ConsultBotanist result={r} scannedAt={scannedAt} />{scanId && <AddToGarden result={r} scanId={scanId} />}</div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <Info label="Origin" value={r.origin} />
           <Info label="Botanical details" value={r.botanical_details} />
