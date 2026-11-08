@@ -8,3 +8,4 @@
 - [ ] Verify a real Gemini scan and context-aware chat reply — waiting for the Gemini connection.
 - [ ] Add My Garden library for saved plants.
 - [ ] Add a care notification panel with once- or twice-daily reminders.
+- [ ] Remove visitor-facing credit demands and provide clearly labeled non-AI care guidance without invented identification or safety findings.
