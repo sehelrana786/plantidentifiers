@@ -1,0 +1,11 @@
+CREATE TABLE public.garden_plants (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, scan_id uuid REFERENCES public.scans(id) ON DELETE SET NULL, name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 200), notes text NOT NULL DEFAULT '' CHECK (char_length(notes) <= 2000), result jsonb, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE (user_id, scan_id));
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.garden_plants TO authenticated;
+GRANT ALL ON public.garden_plants TO service_role;
+ALTER TABLE public.garden_plants ENABLE ROW LEVEL SECURITY;
+CREATE POLICY garden_owner ON public.garden_plants FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id AND (scan_id IS NULL OR EXISTS (SELECT 1 FROM public.scans WHERE scans.id = scan_id AND scans.user_id = auth.uid())));
+CREATE INDEX garden_user_idx ON public.garden_plants(user_id);
+CREATE TABLE public.care_reminder_settings (user_id uuid PRIMARY KEY, enabled boolean NOT NULL DEFAULT false, frequency integer NOT NULL DEFAULT 1 CHECK (frequency IN (1, 2)), morning_time text NOT NULL DEFAULT '09:00' CHECK (morning_time ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'), evening_time text NOT NULL DEFAULT '18:00' CHECK (evening_time ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'), completed_slots text[] NOT NULL DEFAULT '{}');
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.care_reminder_settings TO authenticated;
+GRANT ALL ON public.care_reminder_settings TO service_role;
+ALTER TABLE public.care_reminder_settings ENABLE ROW LEVEL SECURITY;
+CREATE POLICY reminder_owner ON public.care_reminder_settings FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
