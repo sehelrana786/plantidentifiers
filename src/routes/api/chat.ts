@@ -28,6 +28,7 @@ export const Route = createFileRoute("/api/chat")({
         if (messages.length === 0) return new Response("Bad request", { status: 400 });
          const context = body.scanContext == null ? null : ScanContextSchema.safeParse(body.scanContext);
          if (context && !context.success) return new Response("Invalid scan context", { status: 400 });
+        try {
         const { provider, runIdFetch } = createGateway(getLovableAiGatewayRunId(request));
         const result = streamText({
           model: provider.responses(AI_MODEL),
@@ -41,6 +42,10 @@ export const Route = createFileRoute("/api/chat")({
           providerOptions: REASONING_OPTIONS as never,
         });
         return withLovableAiGatewayRunIdHeader(result.toUIMessageStreamResponse({ onError: aiErrorMessage }), runIdFetch);
+        } catch (error) {
+          if (request.signal.aborted) return new Response(null, { status: 499 });
+          return new Response(aiErrorMessage(error), { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+        }
       },
     },
   },
