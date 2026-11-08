@@ -11,3 +11,6 @@
 
 - Keep botanical schemas and context builders in browser-safe scan-schema; require complete AI output but accept older saved scans without inventing missing safety findings.
 - Pass consultations via user-scoped session storage and an opaque chat search key, then send validated context with each chat request; diagnostic details must not appear in URLs.
+- Keep garden plants and reminder settings user-scoped under RLS; link scans only when owned by the same user to prevent cross-account access.
+- Compute in-app reminder slots in device-local time with persistent daily completion keys; do not imply background push delivery without a messaging service.
+- Unavailable scan analysis returns a typed unavailable result without saving fabricated findings; the fallback is a separate manually selected reference guide, never a ScanResult.

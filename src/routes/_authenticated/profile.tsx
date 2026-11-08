@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ResultCard } from "./scan";
 import type { ScanResult } from "@/lib/scan.functions";
 import { ConsultBotanist } from "@/components/consult-botanist";
+import { AddToGarden } from "@/components/add-to-garden";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -88,13 +89,14 @@ function ProfilePage() {
                   </p>
                 </Button>
                 <ConsultBotanist result={s.result as unknown as ScanResult} scannedAt={s.created_at} />
+                <AddToGarden result={s.result as unknown as ScanResult} scanId={s.id} />
                 <Button variant="ghost" size="icon" aria-label="Delete scan" onClick={() => del(s.id)}>
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
               {open === s.id && (
                 <div className="border-t p-4">
-                  <ResultCard r={s.result as unknown as ScanResult} scannedAt={s.created_at} />
+                  <ResultCard r={s.result as unknown as ScanResult} scannedAt={s.created_at} scanId={s.id} />
                 </div>
               )}
             </div>

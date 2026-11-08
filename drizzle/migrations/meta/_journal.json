@@ -8,6 +8,13 @@
       "when": 1793854612210,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794140877470,
+      "tag": "0001_garden_and_care_reminders",
+      "breakpoints": true
     }
   ]
 }

@@ -4,10 +4,12 @@ import { Button } from "@/components/ui/button";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { CareBell } from "@/components/care-bell";
 
 const NAV = [
   { to: "/scan", label: "Scanner" },
   { to: "/chat", label: "Assistant" },
+  { to: "/garden", label: "My Garden" },
   { to: "/profile", label: "Profile" },
 ] as const;
 
@@ -37,6 +39,7 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2">
           <ThemeSwitcher />
+          {user && <CareBell />}
           {user ? (
             <Button
               variant="ghost"

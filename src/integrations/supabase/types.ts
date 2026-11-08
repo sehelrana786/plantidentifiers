@@ -14,6 +14,71 @@ export type Database = {
   }
   public: {
     Tables: {
+      care_reminder_settings: {
+        Row: {
+          completed_slots: string[]
+          enabled: boolean
+          evening_time: string
+          frequency: number
+          morning_time: string
+          user_id: string
+        }
+        Insert: {
+          completed_slots?: string[]
+          enabled?: boolean
+          evening_time?: string
+          frequency?: number
+          morning_time?: string
+          user_id: string
+        }
+        Update: {
+          completed_slots?: string[]
+          enabled?: boolean
+          evening_time?: string
+          frequency?: number
+          morning_time?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      garden_plants: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          notes: string
+          result: Json | null
+          scan_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string
+          result?: Json | null
+          scan_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string
+          result?: Json | null
+          scan_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "garden_plants_scan_id_fkey"
+            columns: ["scan_id"]
+            isOneToOne: false
+            referencedRelation: "scans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
