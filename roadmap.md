@@ -3,3 +3,6 @@
 - [x] Connect scan results and profile history to context-aware botanist chat.
 - [x] Test schema rules, legacy compatibility, and authenticated saved-scan-to-chat flow.
 - [ ] Verify fresh AI scan output and chat follow-up answers — blocked by exhausted AI credits (402).
+- [ ] Connect the owner's Gemini API key securely for scanning and chat.
+- [ ] Replace credit-dependent calls and test graceful scanning/chat failures.
+- [ ] Verify a real Gemini scan and context-aware chat reply — waiting for the Gemini connection.
