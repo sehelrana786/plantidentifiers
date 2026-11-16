@@ -224,19 +224,10 @@ npm run build
  Google Play Store (TWA / APK) packaging
 
 
-
-
-
-
 👤 Author
-
-
-
 Mohammad Sehel — Founder & Lead Developer, Sehel Tech
 
-
-
-
+GitHubEmail
 
 
 
