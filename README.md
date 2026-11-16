@@ -130,3 +130,125 @@ plantidentifiers/
 │   └── styles.css             # Tailwind v4 theme definitions
 ├── public/                    # Favicon and static files
 └── README.md
+
+
+
+🚀 Getting Started
+
+
+Prerequisites
+
+
+
+
+Node.js 20+
+
+
+npm, pnpm, or bun
+
+
+
+
+Installation
+
+
+# 1. Clone the repository
+git clone https://github.com/sehelrana786/plantidentifiers.git
+cd plantidentifiers
+
+# 2. Install dependencies
+npm install
+
+# 3. Configure environment variables (.env)
+VITE_SUPABASE_URL=your_project_url
+VITE_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
+VITE_SUPABASE_PROJECT_ID=your_project_id
+LOVABLE_API_KEY=your_gateway_key
+
+# 4. Start the development server
+npm run dev
+
+
+
+
+Visit http://localhost:8080 in your browser.
+
+
+
+Run Tests
+
+
+# Run unit and integration tests
+npm run test
+
+
+
+Build for Production
+
+
+npm run build
+
+
+
+
+
+🗺 Roadmap
+
+
+
+
+ Clinical plant pathology with fungal/bacterial/abiotic classification
+
+
+ Pet safety triage (cats, dogs, humans) with 24-hour quarantine guidance
+
+
+ Visual care vitals dials (Light, Moisture, Humidity, Difficulty)
+
+
+ "Consult Botanist" seamless scan-to-chat context bridge
+
+
+ My Garden library with personal plant history
+
+
+ In-app care alerts (once or twice daily) in device local time
+
+
+ Credit-free fallback guide for uninterrupted visitor access
+
+
+ Progressive Web App (PWA) manifest & offline care caching
+
+
+ Google Play Store (TWA / APK) packaging
+
+
+
+
+
+
+👤 Author
+
+
+
+Mohammad Sehel — Founder & Lead Developer, Sehel Tech
+
+
+
+
+
+
+
+
+
+
+<div align="center">
+
+
+If you find this project helpful for your plants, please consider giving it a ⭐
+
+
+</div>
+```
+
