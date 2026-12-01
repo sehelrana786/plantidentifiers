@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { createClient } from "@supabase/supabase-js";
-import { createGateway, AI_MODEL, REASONING_OPTIONS } from "@/lib/ai.server";
-import { getLovableAiGatewayRunId, withLovableAiGatewayRunIdHeader } from "@/lib/ai-run-id.server";
+import { createPlantAI, AI_MODEL } from "@/lib/ai.server";
 import { ScanContextSchema } from "@/lib/scan-schema";
 import { aiErrorMessage } from "@/lib/ai-errors";
 
@@ -29,7 +28,7 @@ export const Route = createFileRoute("/api/chat")({
          const context = body.scanContext == null ? null : ScanContextSchema.safeParse(body.scanContext);
          if (context && !context.success) return new Response("Invalid scan context", { status: 400 });
         try {
-        const { provider, runIdFetch } = createGateway(getLovableAiGatewayRunId(request));
+        const { provider } = createPlantAI();
         const result = streamText({
           model: provider.responses(AI_MODEL),
           system:
@@ -39,9 +38,9 @@ export const Route = createFileRoute("/api/chat")({
             ...await convertToModelMessages(messages),
           ],
           abortSignal: request.signal,
-          providerOptions: REASONING_OPTIONS as never,
+          providerOptions: { openai: { store: false } },
         });
-        return withLovableAiGatewayRunIdHeader(result.toUIMessageStreamResponse({ onError: aiErrorMessage }), runIdFetch);
+        return result.toUIMessageStreamResponse({ onError: aiErrorMessage });
         } catch (error) {
           if (request.signal.aborted) return new Response(null, { status: 499 });
           return new Response(aiErrorMessage(error), { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });

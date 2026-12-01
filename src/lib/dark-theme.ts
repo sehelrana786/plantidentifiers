@@ -1,0 +1,1 @@
+export const THEME_INIT_SCRIPT = `try{document.documentElement.dataset.theme='dark';localStorage.removeItem('sehltech-theme');}catch(e){}`;

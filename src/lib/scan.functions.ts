@@ -18,8 +18,8 @@ export const analyzePlant = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     try {
     const { streamText, Output } = await import("ai");
-    const { createGateway, AI_MODEL, REASONING_OPTIONS } = await import("./ai.server");
-    const { provider } = createGateway();
+    const { createPlantAI, AI_MODEL } = await import("./ai.server");
+    const { provider } = createPlantAI();
     let streamError: unknown;
     const result = streamText({
       model: provider.responses(AI_MODEL),
@@ -39,7 +39,7 @@ If no plant is visible, set plant_name='No plant detected', confidence=0, all to
         },
       ],
       output: Output.object({ schema: ScanResultSchema }),
-      providerOptions: REASONING_OPTIONS as never,
+      providerOptions: { openai: { store: false } },
       onError: ({ error }) => { streamError = error; },
     });
     let parsed: z.infer<typeof ScanResultSchema>;

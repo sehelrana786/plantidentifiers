@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Leaf, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemeSwitcher } from "@/components/theme-switcher";
+import { GardenAudio } from "@/components/garden-audio";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { CareBell } from "@/components/care-bell";
@@ -38,7 +38,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <ThemeSwitcher />
+          <GardenAudio />
           {user && <CareBell />}
           {user ? (
             <Button

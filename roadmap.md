@@ -1,9 +1,12 @@
+- [x] Use the owner's OPENAI_API_KEY on the server for scanning and chat; owner will add it in Project Settings → Secrets.
+- [x] Remove cream and cyan themes, keeping dark appearance for all visitors.
+- [x] Add optional botanical background music with play/pause and volume; verify desktop/mobile playback.
 - [x] Add structured safety triage, care vitals, and seasonal guidance to plant analysis.
 - [x] Show safety and care findings on new and saved scan results.
 - [x] Connect scan results and profile history to context-aware botanist chat.
 - [x] Test schema rules, legacy compatibility, and authenticated saved-scan-to-chat flow.
-- [ ] Connect the owner's Gemini API key securely and replace credit-dependent scan/chat calls — blocked because the Gemini connection was declined.
-- [ ] Verify real AI scan output and context-aware chat replies — blocked by unavailable AI credits and no Gemini connection.
+- [x] Replace credit-dependent scan/chat calls with the owner's chosen direct OpenAI service; verify safe missing-key behavior.
+- [ ] Verify real AI scan output and context-aware chat replies — blocked until the owner adds OPENAI_API_KEY in Project Settings → Secrets.
 - [x] Add My Garden library for saved plants; verify adding, reload persistence and removal.
 - [x] Add a care notification panel with once- or twice-daily in-app reminders; verify settings persistence and completed slots.
 - [x] Remove scanner credit demands and provide labeled non-AI reference care guidance without invented identification or safety findings; verify unavailable-service fallback and mobile layout.
