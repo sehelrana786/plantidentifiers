@@ -23,6 +23,7 @@ export type Database = {
           morning_time: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_slots?: string[]
           enabled?: boolean
@@ -51,6 +52,7 @@ export type Database = {
           scan_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -85,6 +87,7 @@ export type Database = {
           display_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -103,15 +106,16 @@ export type Database = {
           id: string
           is_healthy: boolean | null
           plant_name: string
-          result: Json
+          result: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           is_healthy?: boolean | null
           plant_name: string
-          result: Json
+          result: NonNullable<Json>
           user_id: string
         }
         Update: {
@@ -119,7 +123,7 @@ export type Database = {
           id?: string
           is_healthy?: boolean | null
           plant_name?: string
-          result?: Json
+          result?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -129,7 +133,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_app_stats: { Args: never; Returns: Json }
+      get_app_stats: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       [_ in never]: never
