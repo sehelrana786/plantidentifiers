@@ -14,6 +14,7 @@ A clinical-grade plant diagnostic platform with visual health triage, cat/dog/hu
 ![Lovable Cloud](https://img.shields.io/badge/Backend-Lovable_Cloud-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-7-646CFF?style=flat-square&logo=vite&logoColor=white)
 
+
 [Live Site](https://plantidentifiers.lovable.app) · [Preview](https://id-preview--d4e803a4-b0b2-4ac2-a85c-732b9a5f3495.lovable.app) · [Report a Bug](https://github.com/sehelrana786/plantidentifiers/issues)
 
 </div>
